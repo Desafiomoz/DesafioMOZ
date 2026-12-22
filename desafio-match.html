@@ -915,7 +915,7 @@ canvas{ touch-action:none; display:block; }
     <div class="pill pontos"><div class="val" id="loja-moedas">0</div><div class="lab">🪙 Moedas</div></div>
   </div>
   <div class="loja-corpo">
-    <div class="loja-aviso-forte">⏱️ Em compras com M-Pesa, espera cerca de <strong>1 minuto</strong> no ecrã até a compra entrar na conta. Não saias nem feches o jogo antes de veres a confirmação.</div>
+    <div class="loja-aviso-forte">⏱️ Itens a partir de <strong>5 MT</strong>: pagamento <strong>automático e-Mola</strong> (confirma no telemóvel). Abaixo de 5 MT: envia para o número e cola o ID. Não saias até veres a confirmação.</div>
 
     <div class="loja-regras-box">
       <h3>📋 Regras da loja</h3>
@@ -1088,52 +1088,80 @@ canvas{ touch-action:none; display:block; }
 
 <div class="overlay" id="overlay-checkout">
   <div class="ck-card">
-  <div id="checkout-passo-form" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">
+    <div id="checkout-passo-form" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">
     <h2>💳 Pagamento</h2>
     <div class="resumo" id="checkout-descricao" style="color:#ffcf4d;font-weight:700;">Item</div>
-    <div class="pay-metodos">
-      <div class="pay-metodo indisponivel">
-        <span class="pm-tag">Indisponível</span>
-        <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5d4993e5-cf0e-44b5-b26f-0e42592e548c.png" alt="M-Pesa">
-        <div class="pm-nome">M-Pesa</div>
-        <div style="font-size:9px;color:#ff8a80;margin-top:2px;">Automático · off</div>
-      </div>
-      <div class="pay-metodo ativo">
-        <span class="pm-tag">Manual</span>
-        <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5cbfa80f-ae69-4b47-a4ac-25495bf0e896.png" alt="e-Mola">
-        <div class="pm-nome">e-Mola</div>
-        <div style="font-size:9px;color:#2ee6a0;margin-top:2px;">Manual · activo</div>
-      </div>
-    </div>
-    <div id="pay-painel-emola" class="pay-emola-box">
-      <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);font-size:12px;color:#ffb4b4;line-height:1.45;">
-        <strong style="color:#ff6b6b;">⚠️ Aviso:</strong> Quem colocar <strong>ID de transacção falso</strong> terá a <strong>conta apagada</strong> no Desafio MOZ.
-      </div>
-      <div style="font-size:12px;color:#8e9bb8;margin-bottom:8px;line-height:1.4;">
-        <b>M-Pesa</b> = pagamento <b>automático</b> (indisponível agora).<br>
-        <b style="color:#2ee6a0;">e-Mola</b> = pagamento <b>manual</b> (activo).
-      </div>
-      <strong style="color:#2ee6a0;">1.</strong> Envia o pagamento (valor exacto) para e-Mola:
-      <div class="num-emola-wrap">
-        <span class="num-emola" id="num-emola-txt">878037104</span>
-        <button type="button" class="btn-copiar-num" id="btn-copiar-emola" onclick="copiarNumeroEmola()">📋 Copiar número</button>
-      </div>
-      <strong style="color:#2ee6a0;">2.</strong> Depois de pagar, copia o <strong>ID da transacção</strong> que a e-Mola mostra<br>
-      <span style="font-size:11px;color:#8e9bb8;">Exemplo: PP260927.0652.q29322</span><br>
-      <div style="text-align:center;margin:8px 0 10px;">
-        <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/0d27ef0d-69cb-43f4-8572-95a618184de5.jpg" alt="Onde copiar o ID da transacção e-Mola" style="width:min(220px,70%);max-width:100%;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,0.18);box-shadow:0 0 18px rgba(46,230,160,0.25);">
-        <div style="font-size:11px;color:#8e9bb8;margin-top:4px;">Assim: copia o ID da mensagem e-Mola</div>
-      </div>
-      <strong style="color:#2ee6a0;">3.</strong> Cola o ID aqui e toca em <strong>Confirmar e receber</strong>.
-    </div>
+    <div class="resumo" id="checkout-preco-linha" style="font-size:18px;font-weight:800;color:#2ee6a0;"></div>
     <div class="resumo" id="checkout-email-hint" style="font-size:12px;color:#8e9bb8;"></div>
-    <input type="text" class="pay-txid" id="checkout-txid" placeholder="Cola aqui o ID da transacção e-Mola" autocomplete="off" autocapitalize="characters">
-    <button class="btn" id="btn-checkout-confirmar" style="margin-top:10px;width:100%;">Confirmar e receber</button>
+
+    <!-- MODO AUTOMÁTICO (≥5 MT e-Mola via pay.co.mz) -->
+    <div id="pay-painel-auto" style="display:none;width:100%;flex-direction:column;align-items:center;gap:10px;">
+      <div class="pay-metodos">
+        <div class="pay-metodo ativo" style="flex:1;">
+          <span class="pm-tag" style="background:#2ee6a0;color:#06120f;">Automático</span>
+          <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5cbfa80f-ae69-4b47-a4ac-25495bf0e896.png" alt="e-Mola">
+          <div class="pm-nome">e-Mola</div>
+          <div style="font-size:9px;color:#2ee6a0;margin-top:2px;">STK Push · activo</div>
+        </div>
+        <div class="pay-metodo indisponivel" style="flex:1;opacity:0.55;">
+          <span class="pm-tag">Indisponível</span>
+          <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5d4993e5-cf0e-44b5-b26f-0e42592e548c.png" alt="M-Pesa">
+          <div class="pm-nome">M-Pesa</div>
+          <div style="font-size:9px;color:#ff8a80;margin-top:2px;">em breve</div>
+        </div>
+      </div>
+      <div style="width:100%;padding:10px 12px;border-radius:12px;background:rgba(46,230,160,0.1);border:1px solid rgba(46,230,160,0.35);font-size:12px;color:#c8f5e4;line-height:1.45;text-align:left;">
+        <strong style="color:#2ee6a0;">Pagamento automático e-Mola</strong><br>
+        Introduz o teu número Movitel (86/87/88). Vais receber o pedido no telemóvel — confirma e o item entra sozinho na conta.
+      </div>
+      <input type="tel" class="pay-txid" id="checkout-phone" placeholder="Ex: 86xxxxxxx" inputmode="numeric" autocomplete="tel" style="width:100%;">
+      <button class="btn" id="btn-checkout-auto" style="margin-top:4px;width:100%;">Pagar com e-Mola</button>
+    </div>
+
+    <!-- MODO MANUAL (&lt;5 MT — ID PP) -->
+    <div id="pay-painel-manual" style="display:none;width:100%;flex-direction:column;align-items:center;gap:8px;">
+      <div class="pay-metodos">
+        <div class="pay-metodo indisponivel" style="flex:1;opacity:0.55;">
+          <span class="pm-tag">Indisponível</span>
+          <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5d4993e5-cf0e-44b5-b26f-0e42592e548c.png" alt="M-Pesa">
+          <div class="pm-nome">M-Pesa</div>
+        </div>
+        <div class="pay-metodo ativo" style="flex:1;">
+          <span class="pm-tag">Manual</span>
+          <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5cbfa80f-ae69-4b47-a4ac-25495bf0e896.png" alt="e-Mola">
+          <div class="pm-nome">e-Mola</div>
+          <div style="font-size:9px;color:#2ee6a0;margin-top:2px;">ID · activo</div>
+        </div>
+      </div>
+      <div id="pay-painel-emola" class="pay-emola-box">
+        <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);font-size:12px;color:#ffb4b4;line-height:1.45;">
+          <strong style="color:#ff6b6b;">⚠️ Aviso:</strong> Quem colocar <strong>ID de transacção falso</strong> terá a <strong>conta apagada</strong> no Desafio MOZ.
+        </div>
+        <div style="font-size:12px;color:#8e9bb8;margin-bottom:8px;line-height:1.4;">
+          Este valor é <b style="color:#ffcf4d;">inferior a 5 MT</b> — usa pagamento <b style="color:#2ee6a0;">manual</b> com ID.
+        </div>
+        <strong style="color:#2ee6a0;">1.</strong> Envia o pagamento (valor exacto) para e-Mola:
+        <div class="num-emola-wrap">
+          <span class="num-emola" id="num-emola-txt">878037104</span>
+          <button type="button" class="btn-copiar-num" id="btn-copiar-emola" onclick="copiarNumeroEmola()">📋 Copiar número</button>
+        </div>
+        <strong style="color:#2ee6a0;">2.</strong> Depois de pagar, copia o <strong>ID da transacção</strong> que a e-Mola mostra<br>
+        <span style="font-size:11px;color:#8e9bb8;">Exemplo: PP260927.0652.q29322</span><br>
+        <div style="text-align:center;margin:8px 0 10px;">
+          <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/0d27ef0d-69cb-43f4-8572-95a618184de5.jpg" alt="Onde copiar o ID da transacção e-Mola" style="width:min(220px,70%);max-width:100%;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,0.18);box-shadow:0 0 18px rgba(46,230,160,0.25);">
+          <div style="font-size:11px;color:#8e9bb8;margin-top:4px;">Assim: copia o ID da mensagem e-Mola</div>
+        </div>
+        <strong style="color:#2ee6a0;">3.</strong> Cola o ID aqui e toca em <strong>Confirmar e receber</strong>.
+      </div>
+      <input type="text" class="pay-txid" id="checkout-txid" placeholder="Cola aqui o ID da transacção e-Mola" autocomplete="off" autocapitalize="characters">
+      <button class="btn" id="btn-checkout-confirmar" style="margin-top:10px;width:100%;">Confirmar e receber</button>
+    </div>
+
     <button class="btn-voltar-mapa" id="btn-checkout-cancelar" style="margin-top:4px;">Cancelar</button>
   </div>
   <div id="checkout-passo-aguardar" style="display:none;flex-direction:column;align-items:center;gap:10px;width:100%;">
     <h2>⏳ A validar…</h2>
-    <div class="resumo" id="checkout-status-txt">A verificar o ID da transacção…</div>
+    <div class="resumo" id="checkout-status-txt">A processar o pagamento…</div>
   </div>
   <div id="checkout-passo-sucesso" style="display:none;flex-direction:column;align-items:center;gap:10px;width:100%;">
     <h2>✅ Compra entregue!</h2>
@@ -3023,29 +3051,59 @@ function mostrarPassoCheckout(passo){
     el.style.display = (p === passo) ? 'flex' : 'none';
   });
 }
-function fecharCheckout(){
-  try {
-    var ov = document.getElementById('overlay-checkout');
-    if(ov){
-      ov.classList.remove('ativo');
-      ov.style.display = '';
-    }
-  } catch(e){}
+const DESCRICOES_ITEM = {
+  moedas30: '30 moedas — 2 MT',
+  moedas70: '70 moedas — 4 MT',
+  ajudas20: '20 ajudas — 2 MT',
+  jogadas10: '10 jogadas extra — 2 MT',
+  jogadasOferta20: '20 jogadas (nível actual) — 2 MT',
+  bonus: 'Bónus completo — 5 MT',
+  bonus2: 'Bónus grande — 10 MT',
+  desbloqueio10: '+10 níveis — 15 MT',
+  ajudasInfinitas: 'Ajudas infinitas — 50 MT',
+  moedasInfinitas: 'Moedas infinitas — 100 MT'
+};
+var checkoutModoAuto = false;
+var payPollingRef = null;
+var payPollingTimer = null;
+var payPollingTries = 0;
+
+function precoItemMT(item){
+  return (PRECOS_ITEM_MT && PRECOS_ITEM_MT[item]) ? Number(PRECOS_ITEM_MT[item]) : 0;
 }
-window.fecharCheckout = fecharCheckout;
+function itemUsaPayAuto(item){
+  return precoItemMT(item) >= 5;
+}
+function pararPayPolling(){
+  if(payPollingTimer){ try { clearInterval(payPollingTimer); } catch(e){} payPollingTimer = null; }
+  payPollingRef = null;
+  payPollingTries = 0;
+}
+
 function abrirCheckout(item){
   try {
     itemEmCompra = item;
+    pararPayPolling();
+    var preco = precoItemMT(item);
+    checkoutModoAuto = itemUsaPayAuto(item);
     var desc = document.getElementById('checkout-descricao');
-    if(desc) desc.textContent = (typeof DESCRICOES_ITEM !== 'undefined' && DESCRICOES_ITEM[item]) ? DESCRICOES_ITEM[item] : item;
+    if(desc) desc.textContent = (DESCRICOES_ITEM[item]) ? DESCRICOES_ITEM[item] : item;
+    var precoEl = document.getElementById('checkout-preco-linha');
+    if(precoEl) precoEl.textContent = preco ? (preco + ' MT') : '';
     var hint = document.getElementById('checkout-email-hint');
     if(hint){
       hint.innerHTML = emailJogador
         ? 'Conta: <strong style="color:#2ee6a0;">' + emailJogador + '</strong>'
         : 'Faz login no site para comprar.';
     }
+    var painelAuto = document.getElementById('pay-painel-auto');
+    var painelManual = document.getElementById('pay-painel-manual');
+    if(painelAuto) painelAuto.style.display = checkoutModoAuto ? 'flex' : 'none';
+    if(painelManual) painelManual.style.display = checkoutModoAuto ? 'none' : 'flex';
     var tx = document.getElementById('checkout-txid');
     if(tx) tx.value = '';
+    var ph = document.getElementById('checkout-phone');
+    if(ph) ph.value = '';
     if(typeof mostrarPassoCheckout === 'function') mostrarPassoCheckout('form');
     var ov = document.getElementById('overlay-checkout');
     if(!ov){
@@ -3061,6 +3119,132 @@ function abrirCheckout(item){
   }
 }
 window.abrirCheckout = abrirCheckout;
+
+function fecharCheckout(){
+  try {
+    pararPayPolling();
+    var ov = document.getElementById('overlay-checkout');
+    if(ov){
+      ov.classList.remove('ativo');
+      ov.style.display = '';
+    }
+  } catch(e){}
+}
+window.fecharCheckout = fecharCheckout;
+
+
+async function iniciarPagamentoAuto(){
+  if(!emailJogador){
+    mostrarToastAviso('⚠️ Sessão necessária!\nInicia sessão no site para comprar');
+    return;
+  }
+  if(!itemEmCompra){
+    mostrarToastAviso('Escolhe primeiro o item na loja.');
+    return;
+  }
+  var phoneEl = document.getElementById('checkout-phone');
+  var phone = phoneEl ? String(phoneEl.value || '').trim() : '';
+  var preco = precoItemMT(itemEmCompra);
+  if(preco < 5){
+    mostrarToastAviso('Este item usa pagamento manual com ID.');
+    return;
+  }
+  mostrarPassoCheckout('aguardar');
+  document.getElementById('checkout-status-txt').textContent = 'A enviar pedido e-Mola… confirma no telemóvel.';
+  try{
+    var resp = await fetch((window.location.origin || '') + '/api/pay-charge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: preco,
+        method: 'emola',
+        phone: phone,
+        email: String(emailJogador).toLowerCase(),
+        name: String(emailJogador).split('@')[0],
+        product: 'homejub',
+        productData: { item: itemEmCompra }
+      })
+    });
+    var dados = {};
+    try { dados = await resp.json(); } catch(eJ){ dados = {}; }
+    if(!resp.ok || !dados.ok){
+      var errMsg = (dados && (dados.erro || dados.message)) ? (dados.erro || dados.message) : ('Erro ' + resp.status);
+      throw new Error(errMsg);
+    }
+    payPollingRef = dados.reference;
+    document.getElementById('checkout-status-txt').textContent =
+      'Pedido enviado. Confirma no telemóvel e-Mola…\nRef: ' + (payPollingRef || '');
+    payPollingTries = 0;
+    if(payPollingTimer) clearInterval(payPollingTimer);
+    payPollingTimer = setInterval(verificarPayAuto, 3000);
+    setTimeout(verificarPayAuto, 1500);
+  }catch(e){
+    var msg = (e && e.message) ? e.message : String(e);
+    document.getElementById('checkout-erro-txt').textContent = msg;
+    mostrarPassoCheckout('erro');
+  }
+}
+
+async function verificarPayAuto(){
+  if(!payPollingRef) return;
+  payPollingTries++;
+  if(payPollingTries > 40){
+    pararPayPolling();
+    document.getElementById('checkout-erro-txt').textContent =
+      'Ainda sem confirmação. Se já pagaste, espera 1 minuto e volta à loja — o item entra sozinho.';
+    mostrarPassoCheckout('erro');
+    return;
+  }
+  try{
+    var resp = await fetch((window.location.origin || '') + '/api/pay-charge?reference=' + encodeURIComponent(payPollingRef));
+    var dados = await resp.json();
+    if(dados && (dados.delivered === true || dados.state === 'successful')){
+      pararPayPolling();
+      try {
+        __HOMEJUB_CREDITO_LOJA_OK__ = true;
+        if(itemEmCompra === 'desbloqueio10') __HOMEJUB_SALTO_NIVEL_OK__ = true;
+      } catch(eFlag){}
+      if(itemEmCompra === 'jogadasOferta20'){
+        if(!ofertaJogadasJaAplicada){
+          ofertaJogadasJaAplicada = true;
+          jogadasRestantes = Math.max(0, jogadasRestantes) + 20;
+          try { atualizarHud(); } catch(e){}
+        }
+        try {
+          document.getElementById('overlay-oferta-jogadas').classList.remove('ativo');
+          document.getElementById('overlay-fim').classList.remove('ativo');
+          bloqueado = false;
+          jogoTerminado = false;
+        } catch(e){}
+        document.getElementById('checkout-sucesso-txt').textContent =
+          '🎯 +20 jogadas creditadas! Continua neste nível — toca em Fechar.';
+      } else {
+        try { await carregarEstado(); } catch(e){}
+        if(itemEmCompra === 'desbloqueio10'){
+          try { if(typeof verificarMarcosAtrasadosPorDesbloqueio==='function') await verificarMarcosAtrasadosPorDesbloqueio(); } catch(e){}
+        }
+        try {
+          atualizarBotaoAjuda(); atualizarVidasUI();
+          var el1 = document.getElementById('loja-moedas');
+          var el2 = document.getElementById('mapa-moedas');
+          var txt = (ehCriador||moedasInfinitas) ? '∞' : moedasTotais;
+          if(el1) el1.textContent = txt;
+          if(el2) el2.textContent = txt;
+        } catch(e){}
+        document.getElementById('checkout-sucesso-txt').textContent = mensagemSucessoCompra(itemEmCompra);
+      }
+      mostrarPassoCheckout('sucesso');
+    } else if(dados && dados.state === 'failed'){
+      pararPayPolling();
+      document.getElementById('checkout-erro-txt').textContent = 'Pagamento não confirmado. Tenta de novo.';
+      mostrarPassoCheckout('erro');
+    } else {
+      document.getElementById('checkout-status-txt').textContent =
+        'À espera da confirmação e-Mola… (' + payPollingTries + ')';
+    }
+  }catch(e){ /* rede — tenta de novo */ }
+}
+
 
 
 document.getElementById('btn-checkout-cancelar').addEventListener('click', fecharCheckout);
@@ -3091,6 +3275,7 @@ document.getElementById('btn-checkout-tentar-de-novo').addEventListener('click',
   mostrarPassoCheckout('form');
 });
 
+document.getElementById('btn-checkout-auto') && document.getElementById('btn-checkout-auto').addEventListener('click', function(){ iniciarPagamentoAuto(); });
 document.getElementById('btn-checkout-confirmar').addEventListener('click', async function(){
   if(!emailJogador){
     mostrarToastAviso('⚠️ Sessão necessária!\nInicia sessão no site para comprar');
