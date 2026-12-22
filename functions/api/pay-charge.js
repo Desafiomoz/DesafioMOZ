@@ -305,13 +305,22 @@ export async function onRequest(context) {
       else if (payJson.message) erroMsg = payJson.message;
       // Mensagens mais claras
       if (/invalid_request/i.test(erroMsg)) {
-        erroMsg = 'Pedido rejeitado pela Pay (invalid_request). Verifica: número e-Mola (86/87/88), valor ≥5 MT, PAY_WALLET_ID da carteira e-Mola e API key live.';
+        erroMsg = 'Pedido rejeitado (invalid_request). Verifica número 86/87/88, valor ≥5 MT e PAY_WALLET_ID = 78394 (carteira e-Mola).';
+      }
+      if (/service_unavailable/i.test(erroMsg)) {
+        erroMsg = 'e-Mola indisponível neste momento na pay.co.mz (service_unavailable). A carteira 78394 está activa — o bloqueio é do lado da Pay/Movitel. Tenta daqui a uns minutos ou usa pagamento manual (ID) nos itens abaixo de 5 MT.';
       }
       return json({
         ok: false,
         erro: erroMsg,
         detail: payJson,
-        sent: { method: method, amount: chargeBody.amount, customer_contact: phone },
+        sent: {
+          method: method,
+          amount: chargeBody.amount,
+          customer_contact: phone,
+          merchant_id: String(merchantId).trim(),
+          wallet_id_header: String(walletId).trim(),
+        },
       }, payRes.status >= 400 && payRes.status < 600 ? payRes.status : 502);
     }
 
