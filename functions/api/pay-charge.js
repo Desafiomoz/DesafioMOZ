@@ -175,7 +175,31 @@ export async function onRequest(context) {
     return new Response(null, { status: 204, headers: CORS });
   }
   if (request.method === 'GET') {
-    return json({ ok: true, service: 'pay-charge', msg: 'Use POST' });
+    const url = new URL(request.url);
+    const reference = url.searchParams.get('reference');
+    if (!reference) {
+      return json({ ok: true, service: 'pay-charge', msg: 'Use POST para criar cobrança' });
+    }
+    try {
+      const raw = env.FIREBASE_SERVICE_ACCOUNT;
+      if (!raw) return json({ ok: false, erro: 'FIREBASE_SERVICE_ACCOUNT em falta' }, 500);
+      const sa = parseServiceAccount(raw);
+      const token = await getAccessToken(sa);
+      const docId = String(reference).replace(/\//g, '_');
+      const r = await fetch(
+        fsBase(sa.project_id) + '/payPedidos/' + encodeURIComponent(docId),
+        { headers: { Authorization: 'Bearer ' + token } }
+      );
+      if (r.status === 404) return json({ ok: true, reference, state: 'unknown', delivered: false });
+      if (!r.ok) return json({ ok: false, erro: 'FS ' + r.status }, 500);
+      const doc = await r.json();
+      const f = doc.fields || {};
+      const state = f.state && f.state.stringValue ? f.state.stringValue : 'pending';
+      const delivered = !!(f.delivered && f.delivered.booleanValue);
+      return json({ ok: true, reference, state, delivered });
+    } catch (e) {
+      return json({ ok: false, erro: String(e.message || e) }, 500);
+    }
   }
   if (request.method !== 'POST') {
     return json({ ok: false, erro: 'Só POST' }, 405);
@@ -239,23 +263,25 @@ export async function onRequest(context) {
   ).slice(0, 120);
 
   try {
+    // Formato oficial pay.co.mz (wallet só no header X-Wallet-Id)
+    const chargeBody = {
+      amount: Math.round(Number(amount) * 100) / 100,
+      method: method, // "emola" | "mpesa"
+      customer_name: name,
+      customer_contact: phone, // 25886xxxxxxx
+      customer_email: email,
+    };
+
     const payRes = await fetch(PAY_BASE + '/charges', {
       method: 'POST',
       headers: {
         Authorization: 'Bearer ' + apiKey,
-        'X-Merchant-Id': String(merchantId),
-        'X-Wallet-Id': String(walletId),
+        'X-Merchant-Id': String(merchantId).trim(),
+        'X-Wallet-Id': String(walletId).trim(),
         'Content-Type': 'application/json',
         'Idempotency-Key': idempotencyKey,
       },
-      body: JSON.stringify({
-        method: method,
-        amount: Math.round(amount * 100) / 100,
-        customer_name: name,
-        customer_contact: phone,
-        customer_email: email,
-        wallet_id: Number(walletId),
-      }),
+      body: JSON.stringify(chargeBody),
     });
 
     const payText = await payRes.text();
@@ -272,10 +298,20 @@ export async function onRequest(context) {
     }
 
     if (!payRes.ok) {
+      let erroMsg = 'Erro Pay';
+      if (typeof payJson.error === 'string') erroMsg = payJson.error;
+      else if (payJson.error && payJson.error.message) erroMsg = payJson.error.message;
+      else if (payJson.error && payJson.error.code) erroMsg = String(payJson.error.code);
+      else if (payJson.message) erroMsg = payJson.message;
+      // Mensagens mais claras
+      if (/invalid_request/i.test(erroMsg)) {
+        erroMsg = 'Pedido rejeitado pela Pay (invalid_request). Verifica: número e-Mola (86/87/88), valor ≥5 MT, PAY_WALLET_ID da carteira e-Mola e API key live.';
+      }
       return json({
         ok: false,
-        erro: payJson.error || 'Erro Pay',
+        erro: erroMsg,
         detail: payJson,
+        sent: { method: method, amount: chargeBody.amount, customer_contact: phone },
       }, payRes.status >= 400 && payRes.status < 600 ? payRes.status : 502);
     }
 
