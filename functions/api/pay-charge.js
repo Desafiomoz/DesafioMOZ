@@ -8,7 +8,7 @@
  *   product, productData
  * }
  *
- * Secrets: PAY_API_KEY, PAY_MERCHANT_ID, PAY_WALLET_ID, FIREBASE_SERVICE_ACCOUNT
+ * Secrets: PAY_API_KEY, PAY_MERCHANT_ID, PAY_WALLET_ID_EMOLA, PAY_WALLET_ID_MPESA, FIREBASE_SERVICE_ACCOUNT
  */
 
 const PAY_BASE = 'https://pay.co.mz/api/public/v1';
@@ -207,9 +207,11 @@ export async function onRequest(context) {
 
   const apiKey = env.PAY_API_KEY;
   const merchantId = env.PAY_MERCHANT_ID;
-  const walletId = env.PAY_WALLET_ID;
-  if (!apiKey || !merchantId || !walletId) {
-    return json({ ok: false, erro: 'Credenciais Pay em falta na Cloudflare' }, 500);
+  // Duas carteiras: e-Mola e M-Pesa (fallback para PAY_WALLET_ID antigo)
+  const walletEmola = env.PAY_WALLET_ID_EMOLA || env.PAY_WALLET_EMOLA || env.PAY_WALLET_ID || '';
+  const walletMpesa = env.PAY_WALLET_ID_MPESA || env.PAY_WALLET_MPESA || env.PAY_WALLET_ID || '';
+  if (!apiKey || !merchantId) {
+    return json({ ok: false, erro: 'Credenciais Pay em falta (PAY_API_KEY / PAY_MERCHANT_ID)' }, 500);
   }
 
   let body;
@@ -227,7 +229,17 @@ export async function onRequest(context) {
     return json({ ok: false, erro: 'method deve ser emola ou mpesa' }, 400);
   }
 
-  const minAmount = method === 'emola' ? 5 : 10;
+  const walletId = method === 'mpesa' ? walletMpesa : walletEmola;
+  if (!walletId) {
+    return json({
+      ok: false,
+      erro: method === 'mpesa'
+        ? 'Carteira M-Pesa em falta. Na Cloudflare define PAY_WALLET_ID_MPESA'
+        : 'Carteira e-Mola em falta. Na Cloudflare define PAY_WALLET_ID_EMOLA (=78394)',
+    }, 500);
+  }
+
+  const minAmount = method === 'mpesa' ? 10 : 5;
   if (!Number.isFinite(amount) || amount < minAmount) {
     return json({
       ok: false,
