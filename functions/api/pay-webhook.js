@@ -278,13 +278,13 @@ async function entregar(token, projectId, pedido) {
       case 'jogadas10': jogadasExtra += 10; break;
       case 'jogadasOferta20': jogadasExtra += 20; break;
       case 'bonus':
-        vidas = Math.max(vidas, 5);
+        vidas = Math.max(vidas, 6); // bónus 5 MT = exactamente 6 vidas (ou mais se já tiver)
         moedas += 70;
         ajudas += 6;
         jogadasExtra += 10;
         break;
       case 'bonus2':
-        vidas = Math.max(vidas, 5);
+        vidas = Math.max(vidas, 8); // bónus 10 MT = 8 vidas
         moedas += 100;
         ajudas += 20;
         jogadasExtra += 20;

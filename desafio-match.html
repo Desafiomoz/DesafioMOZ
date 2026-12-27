@@ -2548,7 +2548,7 @@ function derrota(){
   }
   salvarEstado();
   atualizarVidasUI();
-  document.getElementById('vidas-restantes-txt').textContent = '❤'.repeat(vidas) + '🖤'.repeat(VIDAS_MAX-vidas);
+  document.getElementById('vidas-restantes-txt').textContent = '❤'.repeat(Math.max(0,vidas)) + '🖤'.repeat(Math.max(0, VIDAS_MAX-vidas));
   if(vidas<=0){
     atualizarContagemOverlay();
     document.getElementById('overlay-sem-vidas').classList.add('ativo');
@@ -3071,45 +3071,48 @@ var payMetodoAtual = 'emola';
 var checkoutPrecoAtual = 0;
 function setPayMetodo(m){
   var preco = checkoutPrecoAtual || 0;
+  var painelAuto = document.getElementById('pay-painel-auto');
+  var painelMan = document.getElementById('pay-painel-emola');
+  var tx = document.getElementById('checkout-txid');
+  var btnConf = document.getElementById('btn-checkout-confirmar');
+  var cardM = document.getElementById('card-mpesa');
+  var cardE = document.getElementById('card-emola');
+  var ph = document.getElementById('checkout-phone');
+  var hint = document.getElementById('pay-auto-hint');
+
+  // === MANUAL: valores < 5 MT (pay.co.mz não aceita) ===
+  if(preco < 5){
+    payMetodoAtual = 'manual';
+    estiloCardPay(cardM, false, true, 'Mín. 10 MT', 'Só automático ≥ 10 MT', false);
+    estiloCardPay(cardE, true, false, 'Manual ID', 'Paga e cola o ID PP', true);
+    if(painelAuto) painelAuto.style.display = 'none';
+    if(painelMan) painelMan.style.display = 'block';
+    if(tx) tx.style.display = '';
+    if(btnConf) btnConf.style.display = '';
+    return;
+  }
+
+  // M-Pesa só ≥ 10
   if(m === 'mpesa' && preco < 10){
     try{ mostrarToastAviso('M-Pesa mínimo 10 MT.\nUsa e-Mola neste valor.'); }catch(e){}
     m = 'emola';
   }
-  if(m === 'emola' && preco < 5){
-    /* manual only */
-    payMetodoAtual = 'emola';
-    return;
-  }
   payMetodoAtual = m === 'mpesa' ? 'mpesa' : 'emola';
-  var cardM = document.getElementById('card-mpesa');
-  var cardE = document.getElementById('card-emola');
   var mpesaOk = preco >= 10;
   var emolaOk = preco >= 5;
   estiloCardPay(cardM, payMetodoAtual==='mpesa', !mpesaOk, mpesaOk ? (payMetodoAtual==='mpesa'?'Seleccionado':'Disponível') : 'Mín. 10 MT', mpesaOk ? '84 / 85 · automático' : 'Automático a partir de 10 MT', mpesaOk);
   estiloCardPay(cardE, payMetodoAtual==='emola', !emolaOk, emolaOk ? (payMetodoAtual==='emola'?'Seleccionado':'Disponível') : 'Mín. 5 MT', emolaOk ? '86 / 87 / 88 · automático' : 'Automático a partir de 5 MT', emolaOk);
-  var ph = document.getElementById('checkout-phone');
-  var hint = document.getElementById('pay-auto-hint');
   if(ph) ph.placeholder = payMetodoAtual==='mpesa' ? '84XXXXXXX' : '86XXXXXXX';
   if(hint){
     hint.textContent = payMetodoAtual==='mpesa'
       ? 'M-Pesa: número Vodacom 84 ou 85. Vais receber o PIN no telemóvel.'
       : 'e-Mola: número Movitel 86, 87 ou 88. Vais receber o PIN no telemóvel.';
   }
-  var painelAuto = document.getElementById('pay-painel-auto');
-  var painelMan = document.getElementById('pay-painel-emola');
-  var tx = document.getElementById('checkout-txid');
-  var btnConf = document.getElementById('btn-checkout-confirmar');
-  if(preco >= 5){
-    if(painelAuto) painelAuto.style.display = 'block';
-    if(painelMan) painelMan.style.display = 'none';
-    if(tx) tx.style.display = 'none';
-    if(btnConf) btnConf.style.display = 'none';
-  } else {
-    if(painelAuto) painelAuto.style.display = 'none';
-    if(painelMan) painelMan.style.display = 'block';
-    if(tx) tx.style.display = '';
-    if(btnConf) btnConf.style.display = '';
-  }
+  // AUTOMÁTICO ≥ 5
+  if(painelAuto) painelAuto.style.display = 'block';
+  if(painelMan) painelMan.style.display = 'none';
+  if(tx) tx.style.display = 'none';
+  if(btnConf) btnConf.style.display = 'none';
 }
 function abrirCheckout(item){
   try {

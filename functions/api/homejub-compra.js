@@ -240,13 +240,13 @@ function aplicarItemNoEstado(estadoDoc, item) {
       jogadasExtra += 20;
       break;
     case 'bonus':
-      vidas = 5;
+      vidas = Math.max(vidas, 6);
       moedas += 70;
       ajudas += 6;
       jogadasExtra += 10;
       break;
     case 'bonus2':
-      vidas = 5;
+      vidas = Math.max(vidas, 8);
       moedas += 100;
       ajudas += 20;
       jogadasExtra += 20;
