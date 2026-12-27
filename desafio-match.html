@@ -1100,56 +1100,50 @@ canvas{ touch-action:none; display:block; }
     <h2>💳 Pagamento</h2>
     <div class="resumo" id="checkout-descricao" style="color:#ffcf4d;font-weight:700;">Item</div>
     <div class="pay-metodos">
-      <div class="pay-metodo indisponivel">
-        <span class="pm-tag">Indisponível</span>
+      <div class="pay-metodo" id="card-mpesa" role="button" tabindex="0">
+        <span class="pm-tag" id="tag-mpesa">M-Pesa</span>
         <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5d4993e5-cf0e-44b5-b26f-0e42592e548c.png" alt="M-Pesa">
         <div class="pm-nome">M-Pesa</div>
-        <div style="font-size:9px;color:#ff8a80;margin-top:2px;">Automático · off</div>
+        <div class="pm-sub" id="sub-mpesa" style="font-size:9px;margin-top:2px;">84 / 85 · auto</div>
       </div>
-      <div class="pay-metodo ativo">
-        <span class="pm-tag">Manual</span>
+      <div class="pay-metodo" id="card-emola" role="button" tabindex="0">
+        <span class="pm-tag" id="tag-emola">e-Mola</span>
         <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/5cbfa80f-ae69-4b47-a4ac-25495bf0e896.png" alt="e-Mola">
         <div class="pm-nome">e-Mola</div>
-        <div style="font-size:9px;color:#2ee6a0;margin-top:2px;">Manual · activo</div>
+        <div class="pm-sub" id="sub-emola" style="font-size:9px;margin-top:2px;">86 / 87 / 88 · auto</div>
       </div>
     </div>
-    
+
     <div id="pay-painel-auto" class="pay-auto-box" style="display:none;">
-      <div style="font-size:13px;font-weight:800;color:#2ee6a0;margin-bottom:8px;">💳 Pagamento automático</div>
-      <p style="font-size:12px;color:#c8d0e0;line-height:1.45;margin:0 0 10px;">Escolhe o método e o número. Recebes o pedido de PIN no telemóvel.</p>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <button type="button" id="btn-metodo-mpesa" class="pay-metodo-toggle ativo" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid #2ee6a0;background:rgba(46,230,160,.15);color:#f4f6fb;font-weight:800;cursor:pointer;">M-Pesa<br><span style="font-size:10px;font-weight:600;opacity:.85">84 / 85</span></button>
-        <button type="button" id="btn-metodo-emola" class="pay-metodo-toggle" style="flex:1;padding:10px;border-radius:12px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#f4f6fb;font-weight:800;cursor:pointer;">e-Mola<br><span style="font-size:10px;font-weight:600;opacity:.85">86 / 87 / 88</span></button>
-      </div>
+      <p id="pay-auto-hint" style="font-size:12px;color:#c8d0e0;line-height:1.45;margin:0 0 10px;">Introduz o número e confirma o PIN no telemóvel.</p>
       <label for="checkout-phone">Número de telemóvel</label>
-      <input type="tel" id="checkout-phone" inputmode="numeric" placeholder="84XXXXXXX ou 86XXXXXXX" maxlength="12" autocomplete="tel">
+      <input type="tel" id="checkout-phone" inputmode="numeric" placeholder="84XXXXXXX" maxlength="12" autocomplete="tel">
       <button type="button" id="btn-pay-mpesa-auto">Pagar agora</button>
       <p class="pay-manual-note">Não saias deste ecrã até confirmares o PIN.</p>
     </div>
-<div id="pay-painel-emola" class="pay-emola-box">
+
+    <div id="pay-painel-emola" class="pay-emola-box" style="display:none;">
       <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.35);font-size:12px;color:#ffb4b4;line-height:1.45;">
         <strong style="color:#ff6b6b;">⚠️ Aviso:</strong> Quem colocar <strong>ID de transacção falso</strong> terá a <strong>conta apagada</strong> no Desafio MOZ.
       </div>
       <div style="font-size:12px;color:#8e9bb8;margin-bottom:8px;line-height:1.4;">
-        <b>M-Pesa</b> = pagamento <b>automático</b> (indisponível agora).<br>
-        <b style="color:#2ee6a0;">e-Mola</b> = pagamento <b>manual</b> (itens abaixo de 5 MT).
+        Valor abaixo do mínimo automático. Paga manualmente por <b style="color:#2ee6a0;">e-Mola</b> e cola o ID.
       </div>
-      <strong style="color:#2ee6a0;">1.</strong> Envia o pagamento (valor exacto) para e-Mola:
+      <strong style="color:#2ee6a0;">1.</strong> Envia o valor exacto para:
       <div class="num-emola-wrap">
         <span class="num-emola" id="num-emola-txt">878037104</span>
         <button type="button" class="btn-copiar-num" id="btn-copiar-emola" onclick="copiarNumeroEmola()">📋 Copiar número</button>
       </div>
-      <strong style="color:#2ee6a0;">2.</strong> Depois de pagar, copia o <strong>ID da transacção</strong> que a e-Mola mostra<br>
+      <strong style="color:#2ee6a0;">2.</strong> Copia o <strong>ID da transacção</strong> (começa por PP)<br>
       <span style="font-size:11px;color:#8e9bb8;">Exemplo: PP260927.0652.q29322</span><br>
       <div style="text-align:center;margin:8px 0 10px;">
         <img src="https://i.supaimg.com/9447b725-0914-4700-9681-fccbd9cb5399/0d27ef0d-69cb-43f4-8572-95a618184de5.jpg" alt="Onde copiar o ID da transacção e-Mola" style="width:min(220px,70%);max-width:100%;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,0.18);box-shadow:0 0 18px rgba(46,230,160,0.25);">
-        <div style="font-size:11px;color:#8e9bb8;margin-top:4px;">Assim: copia o ID da mensagem e-Mola</div>
       </div>
-      <strong style="color:#2ee6a0;">3.</strong> Cola o ID aqui e toca em <strong>Confirmar e receber</strong>.
+      <strong style="color:#2ee6a0;">3.</strong> Cola o ID e toca em <strong>Confirmar e receber</strong>.
     </div>
     <div class="resumo" id="checkout-email-hint" style="font-size:12px;color:#8e9bb8;"></div>
-    <input type="text" class="pay-txid" id="checkout-txid" placeholder="Cola aqui o ID da transacção e-Mola" autocomplete="off" autocapitalize="characters">
-    <button class="btn" id="btn-checkout-confirmar" style="margin-top:10px;width:100%;">Confirmar e receber</button>
+    <input type="text" class="pay-txid" id="checkout-txid" placeholder="Cola aqui o ID da transacção e-Mola" autocomplete="off" autocapitalize="characters" style="display:none;">
+    <button class="btn" id="btn-checkout-confirmar" style="margin-top:10px;width:100%;display:none;">Confirmar e receber</button>
     <button class="btn-voltar-mapa" id="btn-checkout-cancelar" style="margin-top:4px;">Cancelar</button>
   </div>
   <div id="checkout-passo-aguardar" style="display:none;flex-direction:column;align-items:center;gap:10px;width:100%;">
@@ -3055,11 +3049,73 @@ function fecharCheckout(){
   } catch(e){}
 }
 window.fecharCheckout = fecharCheckout;
+function estiloCardPay(card, ativo, bloqueado, tagTxt, subTxt, tagOk){
+  if(!card) return;
+  card.classList.toggle('ativo', !!ativo && !bloqueado);
+  card.classList.toggle('indisponivel', !!bloqueado);
+  card.style.pointerEvents = bloqueado ? 'none' : 'auto';
+  card.style.opacity = bloqueado ? '0.55' : '1';
+  var tag = card.querySelector('.pm-tag');
+  var sub = card.querySelector('.pm-sub');
+  if(tag){
+    tag.textContent = tagTxt || '';
+    tag.style.background = bloqueado ? '#c62828' : (tagOk ? '#2ee6a0' : '#c62828');
+    tag.style.color = bloqueado ? '#fff' : (tagOk ? '#06120f' : '#fff');
+  }
+  if(sub){
+    sub.textContent = subTxt || '';
+    sub.style.color = bloqueado ? '#ff8a80' : '#2ee6a0';
+  }
+}
+var payMetodoAtual = 'emola';
+var checkoutPrecoAtual = 0;
+function setPayMetodo(m){
+  var preco = checkoutPrecoAtual || 0;
+  if(m === 'mpesa' && preco < 10){
+    try{ mostrarToastAviso('M-Pesa mínimo 10 MT.\nUsa e-Mola neste valor.'); }catch(e){}
+    m = 'emola';
+  }
+  if(m === 'emola' && preco < 5){
+    /* manual only */
+    payMetodoAtual = 'emola';
+    return;
+  }
+  payMetodoAtual = m === 'mpesa' ? 'mpesa' : 'emola';
+  var cardM = document.getElementById('card-mpesa');
+  var cardE = document.getElementById('card-emola');
+  var mpesaOk = preco >= 10;
+  var emolaOk = preco >= 5;
+  estiloCardPay(cardM, payMetodoAtual==='mpesa', !mpesaOk, mpesaOk ? (payMetodoAtual==='mpesa'?'Seleccionado':'Disponível') : 'Mín. 10 MT', mpesaOk ? '84 / 85 · automático' : 'Automático a partir de 10 MT', mpesaOk);
+  estiloCardPay(cardE, payMetodoAtual==='emola', !emolaOk, emolaOk ? (payMetodoAtual==='emola'?'Seleccionado':'Disponível') : 'Mín. 5 MT', emolaOk ? '86 / 87 / 88 · automático' : 'Automático a partir de 5 MT', emolaOk);
+  var ph = document.getElementById('checkout-phone');
+  var hint = document.getElementById('pay-auto-hint');
+  if(ph) ph.placeholder = payMetodoAtual==='mpesa' ? '84XXXXXXX' : '86XXXXXXX';
+  if(hint){
+    hint.textContent = payMetodoAtual==='mpesa'
+      ? 'M-Pesa: número Vodacom 84 ou 85. Vais receber o PIN no telemóvel.'
+      : 'e-Mola: número Movitel 86, 87 ou 88. Vais receber o PIN no telemóvel.';
+  }
+  var painelAuto = document.getElementById('pay-painel-auto');
+  var painelMan = document.getElementById('pay-painel-emola');
+  var tx = document.getElementById('checkout-txid');
+  var btnConf = document.getElementById('btn-checkout-confirmar');
+  if(preco >= 5){
+    if(painelAuto) painelAuto.style.display = 'block';
+    if(painelMan) painelMan.style.display = 'none';
+    if(tx) tx.style.display = 'none';
+    if(btnConf) btnConf.style.display = 'none';
+  } else {
+    if(painelAuto) painelAuto.style.display = 'none';
+    if(painelMan) painelMan.style.display = 'block';
+    if(tx) tx.style.display = '';
+    if(btnConf) btnConf.style.display = '';
+  }
+}
 function abrirCheckout(item){
   try {
     itemEmCompra = item;
     var preco = (PRECOS_ITEM_MT && PRECOS_ITEM_MT[item]) ? Number(PRECOS_ITEM_MT[item]) : 0;
-    var usaAuto = preco >= 5; // e-Mola auto ≥5; M-Pesa auto ≥10
+    checkoutPrecoAtual = preco;
     var desc = document.getElementById('checkout-descricao');
     if(desc){
       var base = (typeof DESCRICOES_ITEM !== 'undefined' && DESCRICOES_ITEM[item]) ? DESCRICOES_ITEM[item] : item;
@@ -3075,26 +3131,9 @@ function abrirCheckout(item){
     if(tx) tx.value = '';
     var phone = document.getElementById('checkout-phone');
     if(phone) phone.value = '';
-    var painelAuto = document.getElementById('pay-painel-auto');
-    var painelEmola = document.getElementById('pay-painel-emola');
-    if(painelAuto) painelAuto.style.display = usaAuto ? 'block' : 'none';
-    if(painelEmola) painelEmola.style.display = usaAuto ? 'none' : 'block';
-    // M-Pesa só a partir de 10 MT
-    var bm = document.getElementById('btn-metodo-mpesa');
-    var be = document.getElementById('btn-metodo-emola');
-    if(usaAuto){
-      if(preco < 10){
-        if(typeof setPayMetodo === 'function') setPayMetodo('emola');
-        if(bm){ bm.style.opacity = '0.45'; bm.style.pointerEvents = 'none'; bm.title = 'Mínimo M-Pesa: 10 MT'; }
-        if(be){ be.style.opacity = '1'; be.style.pointerEvents = 'auto'; }
-      } else {
-        if(typeof setPayMetodo === 'function') setPayMetodo('mpesa');
-        if(bm){ bm.style.opacity = '1'; bm.style.pointerEvents = 'auto'; bm.title = ''; }
-        if(be){ be.style.opacity = '1'; be.style.pointerEvents = 'auto'; }
-      }
-    }
-    var btnConf = document.getElementById('btn-checkout-confirmar');
-    if(btnConf) btnConf.style.display = usaAuto ? 'none' : '';
+    if(preco >= 10) setPayMetodo('mpesa');
+    else if(preco >= 5) setPayMetodo('emola');
+    else setPayMetodo('emola'); // mostra manual
     if(typeof mostrarPassoCheckout === 'function') mostrarPassoCheckout('form');
     var ov = document.getElementById('overlay-checkout');
     if(!ov){
@@ -3111,27 +3150,11 @@ function abrirCheckout(item){
 }
 window.abrirCheckout = abrirCheckout;
 
-/* ---- M-Pesa automático (pay.co.mz) ---- */
+/* ---- Pagamento automático pay.co.mz (M-Pesa + e-Mola) ---- */
 var payAutoPolling = null;
 var payAutoRef = null;
 function pararPayAutoPolling(){
   if(payAutoPolling){ try{ clearInterval(payAutoPolling); }catch(e){} payAutoPolling = null; }
-}
-var payMetodoAtual = 'mpesa';
-function setPayMetodo(m){
-  payMetodoAtual = m === 'emola' ? 'emola' : 'mpesa';
-  var bm = document.getElementById('btn-metodo-mpesa');
-  var be = document.getElementById('btn-metodo-emola');
-  if(bm){
-    bm.style.borderColor = payMetodoAtual==='mpesa' ? '#2ee6a0' : 'rgba(255,255,255,.15)';
-    bm.style.background = payMetodoAtual==='mpesa' ? 'rgba(46,230,160,.15)' : 'rgba(255,255,255,.04)';
-  }
-  if(be){
-    be.style.borderColor = payMetodoAtual==='emola' ? '#2ee6a0' : 'rgba(255,255,255,.15)';
-    be.style.background = payMetodoAtual==='emola' ? 'rgba(46,230,160,.15)' : 'rgba(255,255,255,.04)';
-  }
-  var ph = document.getElementById('checkout-phone');
-  if(ph) ph.placeholder = payMetodoAtual==='mpesa' ? '84XXXXXXX' : '86XXXXXXX';
 }
 function iniciarPagamentoMpesa(){
   if(!emailJogador){
@@ -3147,7 +3170,7 @@ function iniciarPagamentoMpesa(){
     mostrarToastAviso('Este item usa pagamento manual (ID).');
     return;
   }
-  var metodo = payMetodoAtual || 'mpesa';
+  var metodo = payMetodoAtual || 'emola';
   if(metodo === 'mpesa' && preco < 10){
     mostrarToastAviso('M-Pesa mínimo 10 MT.\nUsa e-Mola para este valor.');
     return;
@@ -3186,7 +3209,7 @@ function iniciarPagamentoMpesa(){
       var msg = (res.j && res.j.erro) ? res.j.erro : 'Não foi possível iniciar o pagamento';
       document.getElementById('checkout-erro-txt').textContent = msg;
       mostrarPassoCheckout('erro');
-      if(btn){ btn.disabled = false; btn.textContent = 'Pagar com M-Pesa'; }
+      if(btn){ btn.disabled = false; btn.textContent = 'Pagar agora'; }
       return;
     }
     payAutoRef = res.j.reference;
@@ -3198,7 +3221,7 @@ function iniciarPagamentoMpesa(){
         pararPayAutoPolling();
         document.getElementById('checkout-erro-txt').textContent = 'Demorou demasiado. Se pagaste, espera 1 minuto e verifica a loja.';
         mostrarPassoCheckout('erro');
-        if(btn){ btn.disabled = false; btn.textContent = 'Pagar com M-Pesa'; }
+        if(btn){ btn.disabled = false; btn.textContent = 'Pagar agora'; }
         return;
       }
       fetch((window.location.origin||'') + '/api/pay-charge?reference=' + encodeURIComponent(payAutoRef))
@@ -3222,39 +3245,34 @@ function iniciarPagamentoMpesa(){
                 document.getElementById('checkout-sucesso-txt').textContent = 'Pagamento confirmado!';
               }
               mostrarPassoCheckout('sucesso');
-              if(btn){ btn.disabled = false; btn.textContent = 'Pagar com M-Pesa'; }
+              if(btn){ btn.disabled = false; btn.textContent = 'Pagar agora'; }
             })();
           } else if(st.state === 'failed' || st.state === 'cancelled'){
             pararPayAutoPolling();
             document.getElementById('checkout-erro-txt').textContent = 'Pagamento não confirmado. Tenta de novo.';
             mostrarPassoCheckout('erro');
-            if(btn){ btn.disabled = false; btn.textContent = 'Pagar com M-Pesa'; }
+            if(btn){ btn.disabled = false; btn.textContent = 'Pagar agora'; }
           }
         }).catch(function(){});
     }, 3000);
   }).catch(function(e){
     document.getElementById('checkout-erro-txt').textContent = 'Erro de rede: ' + (e && e.message ? e.message : e);
     mostrarPassoCheckout('erro');
-    if(btn){ btn.disabled = false; btn.textContent = 'Pagar com M-Pesa'; }
+    if(btn){ btn.disabled = false; btn.textContent = 'Pagar agora'; }
   });
 }
 window.iniciarPagamentoMpesa = iniciarPagamentoMpesa;
-document.addEventListener('DOMContentLoaded', function(){
-  var b = document.getElementById('btn-pay-mpesa-auto');
-  if(b) b.addEventListener('click', iniciarPagamentoMpesa);
-  var bm = document.getElementById('btn-metodo-mpesa');
-  var be = document.getElementById('btn-metodo-emola');
-  if(bm) bm.addEventListener('click', function(){ setPayMetodo('mpesa'); });
-  if(be) be.addEventListener('click', function(){ setPayMetodo('emola'); });
-});
-(function(){
+window.setPayMetodo = setPayMetodo;
+function bindPayCards(){
   var b = document.getElementById('btn-pay-mpesa-auto');
   if(b && !b._payBound){ b._payBound = true; b.addEventListener('click', iniciarPagamentoMpesa); }
-  var bm = document.getElementById('btn-metodo-mpesa');
-  var be = document.getElementById('btn-metodo-emola');
-  if(bm && !bm._payBound){ bm._payBound = true; bm.addEventListener('click', function(){ setPayMetodo('mpesa'); }); }
-  if(be && !be._payBound){ be._payBound = true; be.addEventListener('click', function(){ setPayMetodo('emola'); }); }
-})();
+  var cm = document.getElementById('card-mpesa');
+  var ce = document.getElementById('card-emola');
+  if(cm && !cm._payBound){ cm._payBound = true; cm.addEventListener('click', function(){ setPayMetodo('mpesa'); }); }
+  if(ce && !ce._payBound){ ce._payBound = true; ce.addEventListener('click', function(){ setPayMetodo('emola'); }); }
+}
+document.addEventListener('DOMContentLoaded', bindPayCards);
+bindPayCards();
 
 
 document.getElementById('btn-checkout-cancelar').addEventListener('click', fecharCheckout);
