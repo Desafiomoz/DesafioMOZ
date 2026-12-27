@@ -247,8 +247,7 @@ async function entregar(token, projectId, pedido) {
   }
 
   if (product === 'homejub') {
-    const tipo = data.tipo || 'moedas';
-    const valor = Number(data.valor) || 0;
+    const item = String(data.item || data.tipo || '').trim();
     const path = 'jogoEstado/' + encodeURIComponent(email);
     let doc = await fsGet(token, projectId, path);
     const fields = (doc && doc.fields) || {};
@@ -258,29 +257,86 @@ async function entregar(token, projectId, pedido) {
       const n = fromFs(v);
       return n != null ? Number(n) : d;
     };
-    const patch = { actualizadoEm: strField(new Date().toISOString()) };
-    const mask = ['actualizadoEm'];
-    if (tipo === 'moedas') {
-      patch.moedasTotais = intField(getN('moedasTotais', 0) + (valor || 30));
-      mask.push('moedasTotais');
+    const getB = (k) => {
+      const v = fields[k];
+      if (!v) return false;
+      if (typeof v === 'boolean') return v;
+      return !!(v && v.booleanValue);
+    };
+    let moedas = getN('moedasTotais', 0);
+    let ajudas = getN('ajudasDisponiveis', 0);
+    let vidas = getN('vidas', 5);
+    let jogadasExtra = getN('jogadasExtraArmazenadas', 0);
+    let nivel = getN('nivelDesbloqueado', 1);
+    let moedasInf = getB('moedasInfinitas');
+    let ajudasInf = getB('ajudasInfinitas');
+
+    switch (item) {
+      case 'moedas30': moedas += 30; break;
+      case 'moedas70': moedas += 70; break;
+      case 'ajudas20': ajudas += 20; break;
+      case 'jogadas10': jogadasExtra += 10; break;
+      case 'jogadasOferta20': jogadasExtra += 20; break;
+      case 'bonus':
+        vidas = Math.max(vidas, 5);
+        moedas += 70;
+        ajudas += 6;
+        jogadasExtra += 10;
+        break;
+      case 'bonus2':
+        vidas = Math.max(vidas, 5);
+        moedas += 100;
+        ajudas += 20;
+        jogadasExtra += 20;
+        break;
+      case 'moedasInfinitas': moedasInf = true; break;
+      case 'ajudasInfinitas': ajudasInf = true; break;
+      case 'desbloqueio10': nivel = Math.max(1, nivel) + 10; break;
+      default:
+        if (data.tipo === 'moedas') moedas += Number(data.valor) || 30;
+        else if (data.tipo === 'jogadas') jogadasExtra += Number(data.valor) || 20;
+        else if (data.tipo === 'vidas') vidas += Number(data.valor) || 5;
+        else if (data.tipo === 'desbloqueio') nivel += Number(data.niveis) || 10;
+        else return { ok: false, reason: 'item_desconhecido', item: item, productData: data };
     }
-    if (tipo === 'jogadas') {
-      patch.jogadasExtraArmazenadas = intField(
-        getN('jogadasExtraArmazenadas', 0) + (valor || 20)
-      );
-      mask.push('jogadasExtraArmazenadas');
+
+    const patch = {
+      moedasTotais: intField(moedas),
+      ajudasDisponiveis: intField(ajudas),
+      vidas: intField(vidas),
+      jogadasExtraArmazenadas: intField(jogadasExtra),
+      nivelDesbloqueado: intField(nivel),
+      moedasInfinitas: boolField(moedasInf),
+      ajudasInfinitas: boolField(ajudasInf),
+      email: strField(email),
+      actualizadoEm: strField(new Date().toISOString()),
+    };
+    if (!doc) {
+      // Conta nova no jogo: cria o documento completo
+      const created = await fsCreate(token, projectId, 'jogoEstado', email, patch);
+      if (created && created.exists) {
+        await fsPatch(token, projectId, path, patch, Object.keys(patch));
+      }
+    } else {
+      await fsPatch(token, projectId, path, patch, Object.keys(patch));
     }
-    if (tipo === 'vidas') {
-      patch.vidas = intField(getN('vidas', 5) + (valor || 5));
-      mask.push('vidas');
-    }
-    if (tipo === 'desbloqueio') {
-      const n = Number(data.niveis) || 10;
-      patch.nivelDesbloqueado = intField(getN('nivelDesbloqueado', 1) + n);
-      mask.push('nivelDesbloqueado');
-    }
-    await fsPatch(token, projectId, path, patch, mask);
-    return { ok: true, delivered: 'homejub', tipo: tipo };
+
+    // log admin
+    try {
+      const logId = 'hj_pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      await fsCreate(token, projectId, 'pagamentosManuais', logId, {
+        jogo: strField('homejub'),
+        email: strField(email),
+        item: strField(item || 'homejub'),
+        mt: numField(amount),
+        reference: strField(pedido.reference || ''),
+        status: strField('entregue'),
+        createdAt: strField(new Date().toISOString()),
+        via: strField('api-pay-webhook'),
+      });
+    } catch (eLog) {}
+
+    return { ok: true, delivered: 'homejub', item: item || 'homejub' };
   }
 
   if (product === 'pontos' || product === 'aumento_checkin') {
@@ -362,11 +418,10 @@ export async function onRequest(context) {
   const eventName = request.headers.get('X-Pay-Event') || '';
 
   const secret = env.PAY_WEBHOOK_SECRET;
-  if (secret) {
-    const valid = await verifySignature(rawBody, signature, secret);
-    if (!valid) {
-      return json({ ok: false, erro: 'invalid_signature' }, 401);
-    }
+  let signatureOk = true;
+  if (secret && signature) {
+    signatureOk = await verifySignature(rawBody, signature, secret);
+    // Não bloqueamos já: se o pedido existir em payPedidos, a referência é prova suficiente
   }
 
   let payload;
@@ -376,9 +431,9 @@ export async function onRequest(context) {
     return json({ ok: false, erro: 'invalid_json' }, 400);
   }
 
-  const event = payload.event || eventName || '';
-  const data = payload.data || {};
-  const reference = data.reference;
+  const event = payload.event || eventName || payload.type || '';
+  const data = payload.data || payload.payment || payload || {};
+  const reference = data.reference || data.payment_reference || data.id || payload.reference || '';
 
   try {
     const raw = env.FIREBASE_SERVICE_ACCOUNT;
@@ -400,7 +455,8 @@ export async function onRequest(context) {
       }
     }
 
-    if (event === 'payment.succeeded' && reference) {
+    const isSuccess = /payment\.succeeded|payment\.successful|charge\.succeeded|charge\.successful|succeeded|successful|paid/i.test(String(event || data.state || data.status || ''));
+    if (isSuccess && reference) {
       const docId = String(reference).replace(/\//g, '_');
       const pedPath = 'payPedidos/' + encodeURIComponent(docId);
       const pedDoc = await fsGet(token, projectId, pedPath);

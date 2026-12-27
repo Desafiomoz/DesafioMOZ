@@ -3228,12 +3228,22 @@ function iniciarPagamentoMpesa(){
         .then(function(r){ return r.json(); })
         .then(function(st){
           if(!st || !st.ok) return;
-          if(st.state === 'paid' || st.state === 'success' || st.delivered === true){
+          var stOk = st.delivered === true || /paid|success|successful|succeeded/i.test(String(st.state||''));
+          if(stOk){
             pararPayAutoPolling();
             (async function(){
               try {
                 if(typeof aplicarCompraConfirmada === 'function') await aplicarCompraConfirmada(itemEmCompra);
-                else if(typeof carregarEstado === 'function') await carregarEstado();
+              } catch(e){}
+              try { if(typeof carregarEstado === 'function') await carregarEstado(); } catch(e){}
+              try {
+                if(typeof atualizarBotaoAjuda === 'function') atualizarBotaoAjuda();
+                if(typeof atualizarVidasUI === 'function') atualizarVidasUI();
+                var el1 = document.getElementById('loja-moedas');
+                var el2 = document.getElementById('mapa-moedas');
+                var txt = (typeof ehCriador!=='undefined'&&ehCriador)||(typeof moedasInfinitas!=='undefined'&&moedasInfinitas) ? '∞' : (typeof moedasTotais!=='undefined'?moedasTotais:0);
+                if(el1) el1.textContent = txt;
+                if(el2) el2.textContent = txt;
               } catch(e){}
               try {
                 if(itemEmCompra === 'jogadasOferta20'){
