@@ -317,10 +317,13 @@ export async function onRequest(context) {
       else if (payJson.message) erroMsg = payJson.message;
       // Mensagens mais claras
       if (/invalid_request/i.test(erroMsg)) {
-        erroMsg = 'Pedido rejeitado (invalid_request). Verifica número 86/87/88, valor ≥5 MT e PAY_WALLET_ID = 78394 (carteira e-Mola).';
+        erroMsg = method === 'mpesa'
+          ? 'Pedido rejeitado (invalid_request). Verifica número 84/85, valor ≥10 MT e PAY_WALLET_ID_MPESA=17080.'
+          : 'Pedido rejeitado (invalid_request). Verifica número 86/87/88, valor ≥5 MT e PAY_WALLET_ID_EMOLA=78394.';
       }
       if (/service_unavailable/i.test(erroMsg)) {
-        erroMsg = 'e-Mola indisponível neste momento na pay.co.mz (service_unavailable). A carteira 78394 está activa — o bloqueio é do lado da Pay/Movitel. Tenta daqui a uns minutos ou usa pagamento manual (ID) nos itens abaixo de 5 MT.';
+        erroMsg = (method === 'mpesa' ? 'M-Pesa' : 'e-Mola')
+          + ' indisponível agora na pay.co.mz (service_unavailable). Tenta o outro método ou espera uns minutos. Abaixo do mínimo usa pagamento manual (ID).';
       }
       return json({
         ok: false,
